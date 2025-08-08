@@ -1,0 +1,89 @@
+{
+  "Programming Languages": [
+    "Python", "JavaScript", "Java", "C++", "C#", "Go", "Rust", "TypeScript", "PHP", "Ruby", "Swift", "Kotlin", "Scala", "MATLAB", "R", "VHDL", "Verilog"
+  ],
+  "Web Technologies": [
+    "HTML", "CSS", "React", "Angular", "Vue.js", "Node.js", "Express.js", "Django", "Flask", "Spring Boot", "ASP.NET"
+  ],
+  "Cloud Platforms": [
+    "AWS", "Azure", "GCP", "Docker", "Kubernetes", "Terraform", "Jenkins", "GitLab CI", "GitHub Actions"
+  ],
+  "Databases": [
+    "SQL", "PostgreSQL", "MySQL", "MongoDB", "Redis", "Cassandra", "DynamoDB", "Oracle", "SQL Server"
+  ],
+  "Machine Learning": [
+    "Machine Learning", "Deep Learning", "TensorFlow", "PyTorch", "Scikit-learn", "Pandas", "NumPy", "Matplotlib", "Seaborn"
+  ],
+  "Data Science": [
+    "Statistics", "Data Analysis", "Data Visualization", "Tableau", "Power BI", "Jupyter", "R", "SAS", "SPSS"
+  ],
+  "DevOps": [
+    "CI/CD", "Infrastructure as Code", "Monitoring", "Logging", "Security", "Networking", "Linux", "Shell Scripting"
+  ],
+  "Design Tools": [
+    "Figma", "Adobe Creative Suite", "Sketch", "InVision", "Adobe XD", "Prototyping", "User Research"
+  ],
+  "Project Management": [
+    "Agile", "Scrum", "Kanban", "JIRA", "Confluence", "Product Strategy", "User Research", "Analytics"
+  ],
+  "Hardware Engineering": [
+    "VLSI", "FPGA", "PCB Design", "Verilog", "VHDL", "Cadence", "ASIC Design", "Digital Design", "Analog Design", "Computer Architecture", "Embedded Systems"
+  ],
+  "Electrical Engineering": [
+    "Circuit Design", "Power Systems", "Control Systems", "MATLAB", "Simulink", "Power Electronics", "Electronics", "Signal Processing", "Microcontrollers", "Arduino", "Raspberry Pi"
+  ],
+  "Mechanical Engineering": [
+    "CAD", "SolidWorks", "Finite Element Analysis", "Thermodynamics", "Manufacturing", "3D Modeling", "AutoCAD", "ANSYS", "Fluid Dynamics", "Heat Transfer", "Mechanics"
+  ],
+  "Chemical Engineering": [
+    "Process Design", "Thermodynamics", "Unit Operations", "Aspen Plus", "Safety", "Reaction Engineering", "Transport Phenomena", "Separation Processes", "Plant Design"
+  ],
+  "Civil Engineering": [
+    "Structural Analysis", "AutoCAD", "Construction Management", "Environmental Impact", "Concrete Design", "Steel Design", "Foundation Engineering", "Transportation Engineering", "Water Resources"
+  ],
+  "Aerospace Engineering": [
+    "Aerodynamics", "Flight Dynamics", "CFD", "Aircraft Design", "Propulsion", "Space Systems", "Orbital Mechanics", "Avionics", "Flight Control Systems"
+  ],
+  "Biomedical Engineering": [
+    "Medical Devices", "FDA Regulations", "MATLAB", "LabVIEW", "Clinical Trials", "Biomechanics", "Biomaterials", "Medical Imaging", "Prosthetics", "Tissue Engineering"
+  ],
+  "Biotechnology": [
+    "Molecular Biology", "PCR", "DNA Sequencing", "Cell Culture", "CRISPR", "Gene Editing", "Protein Expression", "Bioinformatics", "Fermentation", "Bioreactors"
+  ],
+  "Robotics Engineering": [
+    "ROS", "Computer Vision", "Control Systems", "Machine Learning", "Sensors", "Actuators", "Path Planning", "SLAM", "Robot Operating System", "Automation"
+  ],
+  "Materials Engineering": [
+    "Materials Science", "Characterization", "Polymer Chemistry", "Nanotechnology", "Metallurgy", "Ceramics", "Composites", "X-ray Diffraction", "Electron Microscopy"
+  ],
+  "Nuclear Engineering": [
+    "Nuclear Physics", "Reactor Design", "Radiation Safety", "Nuclear Codes", "Neutron Transport", "Thermal Hydraulics", "Nuclear Fuel Cycle", "Radiation Protection"
+  ],
+  "Environmental Engineering": [
+    "Environmental Impact Assessment", "Waste Management", "Air Quality", "Sustainability", "Water Treatment", "Pollution Control", "Environmental Modeling", "Climate Change"
+  ],
+  "Petroleum Engineering": [
+    "Reservoir Engineering", "Drilling", "Production Optimization", "Well Logging", "Enhanced Oil Recovery", "Formation Evaluation", "Well Testing", "Reservoir Simulation"
+  ],
+  "Telecommunications": [
+    "5G Networks", "Fiber Optics", "Network Planning", "Wireless Communication", "Signal Processing", "Antenna Design", "Network Security", "Protocols"
+  ],
+  "Industrial Engineering": [
+    "Process Optimization", "Lean Manufacturing", "Six Sigma", "Supply Chain", "Operations Research", "Quality Control", "Ergonomics", "Facility Planning"
+  ],
+  "Computer Engineering": [
+    "Computer Architecture", "Digital Design", "Embedded Systems", "VLSI", "Microprocessors", "Computer Networks", "Operating Systems", "Digital Logic"
+  ],
+  "Optical Engineering": [
+    "Optics", "Photonics", "Laser Systems", "Fiber Optics", "Optical Design", "Interferometry", "Spectroscopy", "Optical Coatings", "Lens Design"
+  ],
+  "Acoustic Engineering": [
+    "Acoustics", "Audio Engineering", "Signal Processing", "Sound Design", "Noise Control", "Vibration Analysis", "Audio Systems", "Acoustic Modeling"
+  ],
+  "Mechatronics Engineering": [
+    "Control Systems", "Robotics", "Automation", "PLC Programming", "Sensors", "Actuators", "System Integration", "Industrial Automation", "Motion Control"
+  ],
+  "Soft Skills": [
+    "Leadership", "Communication", "Problem Solving", "Team Collaboration", "Time Management", "Critical Thinking", "Project Management", "Technical Writing"
+  ]
+}

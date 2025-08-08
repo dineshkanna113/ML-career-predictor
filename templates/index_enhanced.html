@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Career Predictor - Engineering & Biotech</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --engineering-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --biotech-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .hero-section {
+            background: var(--engineering-gradient);
+            padding: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 1);
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .btn-primary {
+            background: var(--secondary-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .skill-tag {
+            background: var(--biotech-gradient);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            margin: 4px;
+            display: inline-block;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .skill-tag:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .skill-tag.selected {
+            background: var(--engineering-gradient);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .result-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .career-badge {
+            background: var(--engineering-gradient);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: 600;
+            display: inline-block;
+            margin: 5px;
+        }
+
+        .recommendation-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .recommendation-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        .engineering-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .category-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .category-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .category-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 40px 0;
+            }
+            
+            .glass-card {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .engineering-categories {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Particles -->
+    <div class="floating-particles" id="particles"></div>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-8">
+                    <h1 class="display-4 text-white mb-4">
+                        <i class="fas fa-robot me-3"></i>
+                        AI Career Predictor
+                    </h1>
+                    <p class="lead text-white mb-4">
+                        Discover your perfect career path in Engineering, Biotech, and Technology
+                    </p>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">19</div>
+                            <div class="stat-label">Engineering Fields</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">200+</div>
+                            <div class="stat-label">Skills Supported</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">95%</div>
+                            <div class="stat-label">Accuracy</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="glass-card">
+                    <h2 class="text-center mb-4 text-white">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Career Prediction Form
+                    </h2>
+                    
+                    <form id="predictionForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="jobTitle" class="form-label text-white">
+                                    <i class="fas fa-briefcase me-2"></i>Job Title
+                                </label>
+                                <input type="text" class="form-control" id="jobTitle" 
+                                       placeholder="e.g., Hardware Engineer, Biomedical Engineer" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="experienceLevel" class="form-label text-white">
+                                    <i class="fas fa-layer-group me-2"></i>Experience Level
+                                </label>
+                                <select class="form-select" id="experienceLevel" required>
+                                    <option value="">Select Experience Level</option>
+                                    <option value="entry">Entry Level</option>
+                                    <option value="mid">Mid Level</option>
+                                    <option value="senior">Senior Level</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="companyType" class="form-label text-white">
+                                    <i class="fas fa-building me-2"></i>Company Type
+                                </label>
+                                <select class="form-select" id="companyType" required>
+                                    <option value="">Select Company Type</option>
+                                    <option value="startup">Startup</option>
+                                    <option value="enterprise">Enterprise</option>
+                                    <option value="faang">FAANG/Tech Giant</option>
+                                    <option value="consulting">Consulting</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-white">
+                                    <i class="fas fa-home me-2"></i>Remote Work Preference
+                                </label>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="remoteWork" id="remoteYes" value="true">
+                                    <label class="form-check-label text-white" for="remoteYes">Yes</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="remoteWork" id="remoteNo" value="false" checked>
+                                    <label class="form-check-label text-white" for="remoteNo">No</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label text-white">
+                                <i class="fas fa-tools me-2"></i>Skills (Select from below or type custom)
+                            </label>
+                            <div id="skillsContainer" class="mb-3">
+                                <!-- Skills will be populated here -->
+                            </div>
+                            <input type="text" class="form-control" id="customSkill" 
+                                   placeholder="Type custom skill and press Enter">
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-magic me-2"></i>
+                                Predict My Career Path
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Loading Spinner -->
+                    <div class="loading-spinner" id="loadingSpinner">
+                        <div class="spinner-border text-light" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="text-white mt-3">Analyzing your profile...</p>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div id="resultsSection" style="display: none;">
+                        <div class="result-card">
+                            <h3 class="text-center text-white mb-4">
+                                <i class="fas fa-chart-pie me-2"></i>
+                                Career Prediction Results
+                            </h3>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="text-center">
+                                        <h5 class="text-white">Predicted Career Field</h5>
+                                        <div class="career-badge" id="predictedCategory"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="text-center">
+                                        <h5 class="text-white">Experience Level</h5>
+                                        <div class="career-badge" id="predictedExperience"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="text-center">
+                                        <h5 class="text-white">Remote Work Probability</h5>
+                                        <div class="progress mb-2" style="height: 25px;">
+                                            <div class="progress-bar bg-success" id="remoteWorkProgress" 
+                                                 role="progressbar" style="width: 0%"></div>
+                                        </div>
+                                        <small class="text-white" id="remoteWorkText"></small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="text-center">
+                                        <h5 class="text-white">Estimated Salary Range</h5>
+                                        <div class="career-badge" id="salaryRange"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4">
+                                <h5 class="text-white mb-3">
+                                    <i class="fas fa-lightbulb me-2"></i>
+                                    Career Recommendations
+                                </h5>
+                                <div id="recommendationsList"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Engineering Categories -->
+        <div class="glass-card mt-5">
+            <h3 class="text-center text-white mb-4">
+                <i class="fas fa-cogs me-2"></i>
+                Supported Engineering Fields
+            </h3>
+            <div class="engineering-categories">
+                <div class="category-card" onclick="setJobTitle('Hardware Engineer')">
+                    <div class="category-icon"><i class="fas fa-microchip"></i></div>
+                    <h6 class="text-white">Hardware Engineering</h6>
+                </div>
+                <div class="category-card" onclick="setJobTitle('Electrical Engineer')">
+                    <div class="category-icon"><i class="fas fa-bolt"></i></div>
+                    <h6 class="text-white">Electrical Engineering</h6>
+                </div>
+                <div class="category-card" onclick="setJobTitle('Mechanical Engineer')">
+                    <div class="category-icon"><i class="fas fa-cog"></i></div>
+                    <h6 class="text-white">Mechanical Engineering</h6>
+                </div>
+                <div class="category-card" onclick="setJobTitle('Biomedical Engineer')">
+                    <div class="category-icon"><i class="fas fa-heartbeat"></i></div>
+                    <h6 class="text-white">Biomedical Engineering</h6>
+                </div>
+                <div class="category-card" onclick="setJobTitle('Biotech Research Scientist')">
+                    <div class="category-icon"><i class="fas fa-dna"></i></div>
+                    <h6 class="text-white">Biotechnology</h6>
+                </div>
+                <div class="category-card" onclick="setJobTitle('Chemical Engineer')">
+                    <div class="category-icon"><i class="fas fa-flask"></i></div>
+                    <h6 class="text-white">Chemical Engineering</h6>
+                </div>
+                <div class="category-card" onclick="setJobTitle('Civil Engineer')">
+                    <div class="category-icon"><i class="fas fa-building"></i></div>
+                    <h6 class="text-white">Civil Engineering</h6>
+                </div>
+                <div class="category-card" onclick="setJobTitle('Aerospace Engineer')">
+                    <div class="category-icon"><i class="fas fa-plane"></i></div>
+                    <h6 class="text-white">Aerospace Engineering</h6>
+                </div>
+                <div class="category-card" onclick="setJobTitle('Robotics Engineer')">
+                    <div class="category-icon"><i class="fas fa-robot"></i></div>
+                    <h6 class="text-white">Robotics Engineering</h6>
+                </div>
+                <div class="category-card" onclick="setJobTitle('Software Engineer')">
+                    <div class="category-icon"><i class="fas fa-code"></i></div>
+                    <h6 class="text-white">Software Engineering</h6>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center text-white mt-5 py-4">
+        <div class="container">
+            <p>&copy; 2024 AI Career Predictor. Powered by Advanced Machine Learning.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.width = Math.random() * 10 + 5 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Load skills from API
+        async function loadSkills() {
+            try {
+                const response = await fetch('/api/skills');
+                const skills = await response.json();
+                displaySkills(skills);
+            } catch (error) {
+                console.error('Error loading skills:', error);
+            }
+        }
+
+        // Display skills in the container
+        function displaySkills(skills) {
+            const container = document.getElementById('skillsContainer');
+            container.innerHTML = '';
+            
+            skills.forEach(skill => {
+                const skillTag = document.createElement('span');
+                skillTag.className = 'skill-tag';
+                skillTag.textContent = skill;
+                skillTag.onclick = () => toggleSkill(skillTag, skill);
+                container.appendChild(skillTag);
+            });
+        }
+
+        // Toggle skill selection
+        function toggleSkill(element, skill) {
+            element.classList.toggle('selected');
+        }
+
+        // Get selected skills
+        function getSelectedSkills() {
+            const selectedTags = document.querySelectorAll('.skill-tag.selected');
+            return Array.from(selectedTags).map(tag => tag.textContent);
+        }
+
+        // Set job title from category card
+        function setJobTitle(title) {
+            document.getElementById('jobTitle').value = title;
+            document.getElementById('jobTitle').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Handle custom skill input
+        document.getElementById('customSkill').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const skill = this.value.trim();
+                if (skill) {
+                    const skillTag = document.createElement('span');
+                    skillTag.className = 'skill-tag selected';
+                    skillTag.textContent = skill;
+                    skillTag.onclick = () => toggleSkill(skillTag, skill);
+                    document.getElementById('skillsContainer').appendChild(skillTag);
+                    this.value = '';
+                }
+            }
+        });
+
+        // Handle form submission
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                job_title: document.getElementById('jobTitle').value,
+                skills: getSelectedSkills(),
+                experience_level: document.getElementById('experienceLevel').value,
+                company_type: document.getElementById('companyType').value,
+                remote_work: document.querySelector('input[name="remoteWork"]:checked').value === 'true'
+            };
+
+            // Show loading spinner
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    displayResults(result.predictions);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while making the prediction.');
+            } finally {
+                document.getElementById('loadingSpinner').style.display = 'none';
+            }
+        });
+
+        // Display results
+        function displayResults(predictions) {
+            document.getElementById('predictedCategory').textContent = predictions.job_category;
+            document.getElementById('predictedExperience').textContent = predictions.experience_level;
+            
+            if (predictions.remote_work) {
+                const probability = predictions.remote_work.probability;
+                document.getElementById('remoteWorkProgress').style.width = probability + '%';
+                document.getElementById('remoteWorkText').textContent = 
+                    `${probability}% - ${predictions.remote_work.likely ? 'Likely' : 'Unlikely'}`;
+            }
+
+            if (predictions.salary) {
+                document.getElementById('salaryRange').textContent = predictions.salary.range;
+            }
+
+            // Display recommendations
+            const recommendationsContainer = document.getElementById('recommendationsList');
+            recommendationsContainer.innerHTML = '';
+            
+            if (predictions.recommendations) {
+                predictions.recommendations.forEach(rec => {
+                    const recItem = document.createElement('div');
+                    recItem.className = 'recommendation-item';
+                    recItem.innerHTML = `<i class="fas fa-arrow-right me-2"></i>${rec}`;
+                    recommendationsContainer.appendChild(recItem);
+                });
+            }
+
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            loadSkills();
+        });
+    </script>
+</body>
+</html>

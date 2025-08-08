@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Career Predictor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f9fafb;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .hero-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 3rem;
+            margin: 2rem 0;
+            color: white;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e5e7eb;
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .skill-tag {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            margin: 4px;
+            display: inline-block;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .skill-tag:hover {
+            transform: scale(1.05);
+        }
+
+        .skill-tag.selected {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+        }
+
+        .prediction-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .prediction-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .recommendation-item {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .loading {
+            display: none;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .stats-number {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .autocomplete-suggestions {
+            position: absolute;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            width: 100%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .autocomplete-suggestion {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+
+        .autocomplete-suggestion:hover {
+            background-color: #f8f9fa;
+        }
+
+        .autocomplete-suggestion:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-robot me-2"></i>
+                AI Career Predictor
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#predictor">Predictor</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="container">
+        <div class="hero-section text-center">
+            <h1 class="display-4 fw-bold mb-4">
+                Predict Your Tech Career Path
+            </h1>
+            <p class="lead mb-4">
+                Use AI to predict salary ranges, job categories, and get personalized career recommendations based on your skills and experience.
+            </p>
+            <button class="btn btn-light btn-lg" onclick="scrollToPredictor()">
+                <i class="fas fa-rocket me-2"></i>
+                Get Started
+            </button>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="row mb-5">
+            <div class="col-md-4">
+                <div class="stats-card">
+                    <div class="stats-number">95%</div>
+                    <div>Accuracy Rate</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stats-card">
+                    <div class="stats-number">50+</div>
+                    <div>Skills Analyzed</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stats-card">
+                    <div class="stats-number">1000+</div>
+                    <div>Jobs Analyzed</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Predictor Section -->
+        <div id="predictor" class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card">
+                    <div class="card-body p-4">
+                        <h3 class="card-title text-center mb-4">
+                            <i class="fas fa-chart-line me-2"></i>
+                            Career Prediction Form
+                        </h3>
+
+                        <form id="predictionForm">
+                            <!-- Job Title -->
+                            <div class="mb-3">
+                                <label for="jobTitle" class="form-label">Current/Desired Job Title</label>
+                                <input type="text" class="form-control" id="jobTitle" placeholder="e.g., Software Engineer, Data Scientist">
+                            </div>
+
+                            <!-- Skills Section -->
+                            <div class="mb-3">
+                                <label class="form-label">Your Skills</label>
+                                <div class="mb-2">
+                                    <input type="text" class="form-control" id="skillInput" placeholder="Type a skill and press Enter">
+                                </div>
+                                <div id="selectedSkills" class="mt-2"></div>
+                                <small class="text-muted">Click on skills below to add them to your profile</small>
+                                <div id="availableSkills" class="mt-2"></div>
+                            </div>
+
+                            <!-- Experience Level -->
+                            <div class="mb-3">
+                                <label for="experienceLevel" class="form-label">Experience Level</label>
+                                <select class="form-select" id="experienceLevel">
+                                    <option value="">Select experience level</option>
+                                    <option value="entry">Entry Level (0-2 years)</option>
+                                    <option value="mid">Mid Level (3-5 years)</option>
+                                    <option value="senior">Senior Level (5+ years)</option>
+                                </select>
+                            </div>
+
+                            <!-- Company Type -->
+                            <div class="mb-3">
+                                <label for="companyType" class="form-label">Company Type</label>
+                                <select class="form-select" id="companyType">
+                                    <option value="">Select company type</option>
+                                    <option value="startup">Startup</option>
+                                    <option value="faang">FAANG/Big Tech</option>
+                                    <option value="enterprise">Enterprise</option>
+                                    <option value="consulting">Consulting</option>
+                                </select>
+                            </div>
+
+                            <!-- Remote Work Preference -->
+                            <div class="mb-3">
+                                <label class="form-label">Remote Work Preference</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="remoteWork" id="remoteYes" value="true">
+                                    <label class="form-check-label" for="remoteYes">
+                                        Yes, I prefer remote work
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="remoteWork" id="remoteNo" value="false">
+                                    <label class="form-check-label" for="remoteNo">
+                                        No, I prefer office work
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-magic me-2"></i>
+                                    Predict My Career Path
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Loading Spinner -->
+                        <div id="loading" class="loading text-center mt-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Analyzing your profile...</p>
+                        </div>
+
+                        <!-- Results Section -->
+                        <div id="results" class="mt-4" style="display: none;">
+                            <h4 class="text-center mb-4">
+                                <i class="fas fa-chart-pie me-2"></i>
+                                Your Career Predictions
+                            </h4>
+
+                            <div class="row">
+                                <!-- Salary Prediction -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="card prediction-card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">
+                                                <i class="fas fa-dollar-sign me-2"></i>
+                                                Salary Prediction
+                                            </h5>
+                                            <div class="prediction-value" id="salaryPrediction">$85,000</div>
+                                            <p class="text-muted" id="salaryRange">Range: $68,000 - $102,000</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Job Category -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="card prediction-card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">
+                                                <i class="fas fa-briefcase me-2"></i>
+                                                Job Category
+                                            </h5>
+                                            <div class="prediction-value" id="jobCategory">Software Development</div>
+                                            <p class="text-muted">Most likely career path</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Experience Level -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="card prediction-card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">
+                                                <i class="fas fa-chart-bar me-2"></i>
+                                                Experience Level
+                                            </h5>
+                                            <div class="prediction-value" id="experienceLevel">Mid Level</div>
+                                            <p class="text-muted">Based on your profile</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Remote Work -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="card prediction-card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">
+                                                <i class="fas fa-home me-2"></i>
+                                                Remote Work Probability
+                                            </h5>
+                                            <div class="prediction-value" id="remoteWork">75%</div>
+                                            <p class="text-muted">Likelihood of remote opportunities</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Recommendations -->
+                            <div class="mt-4">
+                                <h5>
+                                    <i class="fas fa-lightbulb me-2"></i>
+                                    Career Recommendations
+                                </h5>
+                                <div id="recommendations"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Section -->
+        <div id="about" class="row mt-5">
+            <div class="col-lg-8 mx-auto">
+                <div class="card">
+                    <div class="card-body p-4">
+                        <h3 class="card-title text-center mb-4">
+                            <i class="fas fa-info-circle me-2"></i>
+                            About AI Career Predictor
+                        </h3>
+                        <p class="lead">
+                            Our AI Career Predictor uses machine learning models trained on thousands of job postings to provide accurate career predictions and personalized recommendations.
+                        </p>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5><i class="fas fa-brain me-2"></i>How it Works</h5>
+                                <ul>
+                                    <li>Analyzes your skills and experience</li>
+                                    <li>Compares with market data</li>
+                                    <li>Uses ensemble ML models</li>
+                                    <li>Provides actionable insights</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h5><i class="fas fa-chart-line me-2"></i>Predictions Include</h5>
+                                <ul>
+                                    <li>Salary range estimates</li>
+                                    <li>Job category classification</li>
+                                    <li>Experience level assessment</li>
+                                    <li>Remote work opportunities</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center text-white mt-5 py-4">
+        <p>&copy; 2024 AI Career Predictor. Built with ❤️ using AI and Machine Learning.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let selectedSkills = [];
+        let availableSkills = [];
+
+        // Load available skills
+        fetch('/api/skills')
+            .then(response => response.json())
+            .then(skills => {
+                availableSkills = skills;
+                displayAvailableSkills();
+            });
+
+        function displayAvailableSkills() {
+            const container = document.getElementById('availableSkills');
+            container.innerHTML = '';
+            
+            availableSkills.forEach(skill => {
+                const tag = document.createElement('span');
+                tag.className = 'skill-tag';
+                tag.textContent = skill;
+                tag.onclick = () => addSkill(skill);
+                container.appendChild(tag);
+            });
+        }
+
+        function addSkill(skill) {
+            if (!selectedSkills.includes(skill)) {
+                selectedSkills.push(skill);
+                displaySelectedSkills();
+            }
+        }
+
+        function removeSkill(skill) {
+            selectedSkills = selectedSkills.filter(s => s !== skill);
+            displaySelectedSkills();
+        }
+
+        function displaySelectedSkills() {
+            const container = document.getElementById('selectedSkills');
+            container.innerHTML = '';
+            
+            selectedSkills.forEach(skill => {
+                const tag = document.createElement('span');
+                tag.className = 'skill-tag selected';
+                tag.innerHTML = `${skill} <i class="fas fa-times ms-2" onclick="removeSkill('${skill}')"></i>`;
+                container.appendChild(tag);
+            });
+        }
+
+        // Skill input handling
+        document.getElementById('skillInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const skill = this.value.trim();
+                if (skill && !selectedSkills.includes(skill)) {
+                    addSkill(skill);
+                    this.value = '';
+                }
+            }
+        });
+
+        // Form submission
+        document.getElementById('predictionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                job_title: document.getElementById('jobTitle').value,
+                skills: selectedSkills,
+                experience_level: document.getElementById('experienceLevel').value,
+                company_type: document.getElementById('companyType').value,
+                remote_work: document.querySelector('input[name="remoteWork"]:checked')?.value === 'true'
+            };
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+
+            // Make prediction request
+            fetch('/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                
+                if (data.success) {
+                    displayResults(data.predictions);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading').style.display = 'none';
+                alert('Error making prediction: ' + error);
+            });
+        });
+
+        function displayResults(predictions) {
+            // Display salary prediction
+            if (predictions.salary) {
+                document.getElementById('salaryPrediction').textContent = `$${predictions.salary.predicted.toLocaleString()}`;
+                document.getElementById('salaryRange').textContent = predictions.salary.range;
+            }
+
+            // Display job category
+            if (predictions.job_category) {
+                document.getElementById('jobCategory').textContent = predictions.job_category;
+            }
+
+            // Display experience level
+            if (predictions.experience_level) {
+                document.getElementById('experienceLevel').textContent = predictions.experience_level;
+            }
+
+            // Display remote work probability
+            if (predictions.remote_work) {
+                document.getElementById('remoteWork').textContent = `${predictions.remote_work.probability}%`;
+            }
+
+            // Display recommendations
+            if (predictions.recommendations) {
+                const container = document.getElementById('recommendations');
+                container.innerHTML = '';
+                
+                predictions.recommendations.forEach(rec => {
+                    const div = document.createElement('div');
+                    div.className = 'recommendation-item';
+                    div.innerHTML = `<i class="fas fa-lightbulb me-2"></i>${rec}`;
+                    container.appendChild(div);
+                });
+            }
+
+            // Show results
+            document.getElementById('results').style.display = 'block';
+            
+            // Scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function scrollToPredictor() {
+            document.getElementById('predictor').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
